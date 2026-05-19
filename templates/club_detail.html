@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}{{ club.name }} - Платформа компьютерных клубов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="club-detail-header">
+        <div>
+            <h1>{{ club.name }}</h1>
+            <p class="club-address">📍 {{ club.address }}</p>
+            <p class="club-phone">📞 {{ club.phone }}</p>
+            <p class="club-hours">🕐 Круглосуточно</p>
+        </div>
+        <div class="rating-box">
+            <div class="main-rating">{{ rating }}</div>
+            <div class="stars-large">
+                <div class="stars-rating">
+                    {% for i in range(5) %}
+                    <svg class="star {% if i < rating|int %}star-filled{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="reviews-count">{{ reviews|length }} отзывов</div>
+        </div>
+    </div>
+
+    {% if club.description %}
+    <div class="club-description-section">
+        <h2>О нас</h2>
+        <p>{{ club.description }}</p>
+    </div>
+    {% endif %}
+
+    {% if club.latitude and club.longitude %}
+    <div class="map-section">
+        <div class="map-section-header">
+            <h2>Местоположение</h2>
+            <button type="button" id="toggle-map-btn" class="btn btn-secondary btn-small">
+                <span class="map-btn-text">Показать карту</span>
+                <span class="map-btn-icon">▼</span>
+            </button>
+        </div>
+        <div id="map-container" class="map-container" style="display: none;">
+            <div id="yandex-map" 
+                 data-latitude="{{ club.latitude }}" 
+                 data-longitude="{{ club.longitude }}"
+                 data-address="{{ club.address }}"
+                 style="width: 100%; height: 400px; border-radius: 0.75rem; overflow: hidden; margin-top: 1rem;"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user.is_authenticated and current_user.__class__.__name__ == 'User' and has_active_tariff %}
+    <div class="action-section">
+        <a href="{{ url_for('book_tariff', club_id=club.id) }}" class="btn btn-primary btn-large">Забронировать место</a>
+    </div>
+    {% endif %}
+
+    <div class="tariffs-section">
+        <h2>Тарифы</h2>
+        {% if tariffs %}
+        <div class="tariffs-grid">
+            {% for tariff in tariffs %}
+            <div class="tariff-card">
+                <h3>{{ tariff.name }}</h3>
+                {% if tariff.get_status() == 'temporarily_unavailable' %}
+                <span class="tariff-status status-temporarily_unavailable" style="display: inline-block; margin-bottom: 0.5rem;">
+                    Временно недоступна
+                </span>
+                {% endif %}
+                {% if tariff.description %}
+                <p>{{ tariff.description }}</p>
+                {% endif %}
+                <div class="tariff-info">
+                    {% if tariff.is_hourly_tariff() %}
+                    <span class="tariff-price">💰 {{ tariff.price }} ₽ / час</span>
+                    <span class="tariff-duration">⏱ бронирование по интервалу</span>
+                    {% else %}
+                    <span class="tariff-price">💰 {{ tariff.price }} ₽</span>
+                    <span class="tariff-duration">⏱ {{ tariff.duration_minutes }} мин</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-data">Тарифы пока не добавлены</p>
+        {% endif %}
+    </div>
+
+    {% if masters %}
+    <div class="masters-section">
+        <h2>Наша команда</h2>
+        <div class="masters-grid">
+            {% for master in masters %}
+            <div class="master-card">
+                <h3>{{ master.get_full_name() }}</h3>
+                {% if master.specialization %}
+                <p class="master-specialization">Роль: {{ master.specialization }}</p>
+                {% endif %}
+                {% if master.experience_years %}
+                <p class="master-experience">Опыт работы: {{ master.experience_years }} лет</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="reviews-section">
+        <h2>Отзывы и репутация</h2>
+        
+        {% if reviews %}
+        <div class="reputation-summary">
+            <h3>Средние оценки</h3>
+            <div class="reputation-metrics">
+                <div class="metric">
+                    <span class="metric-label">Качество обслуживания:</span>
+                    <span class="metric-value">{{ avg_quality }}/5</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Комфорт:</span>
+                    <span class="metric-value">{{ avg_speed }}/5</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Соотношение цена/качество:</span>
+                    <span class="metric-value">{{ avg_price }}/5</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Вежливость персонала:</span>
+                    <span class="metric-value">{{ avg_staff }}/5</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="reviewer-info">
+                        <strong>{{ review.user.first_name }} {{ review.user.last_name }}</strong>
+                        <span class="review-date">{{ review.created_at.strftime('%d.%m.%Y') }}</span>
+                    </div>
+                    <div class="review-rating">{{ review.overall_rating }}</div>
+                </div>
+                <div class="review-details">
+                    <div class="review-detail-item">
+                        <span>Качество:</span>
+                        <span>{{ review.quality_rating }}/5</span>
+                    </div>
+                    <div class="review-detail-item">
+                        <span>Скорость:</span>
+                        <span>{{ review.speed_rating }}/5</span>
+                    </div>
+                    <div class="review-detail-item">
+                        <span>Цена:</span>
+                        <span>{{ review.price_rating }}/5</span>
+                    </div>
+                    <div class="review-detail-item">
+                        <span>Обслуживание:</span>
+                        <span>{{ review.staff_rating }}/5</span>
+                    </div>
+                </div>
+                {% if review.comment %}
+                <p class="review-comment">{{ review.comment }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-data">Пока нет отзывов</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if club.latitude and club.longitude %}
+<script src="{{ url_for('static', filename='js/yandex-maps.js') }}" defer></script>
+{% endif %}
+{% endblock %}
+
+

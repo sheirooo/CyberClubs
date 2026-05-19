@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Бронирование — {{ club.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Бронирование места</h1>
+    <p class="club-name">Клуб: <strong>{{ club.name }}</strong></p>
+
+    <div class="balance-info" style="background: rgba(184, 232, 108, 0.1); padding: 1.25rem 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid var(--primary-color); color: var(--text-color);">
+        <p style="margin: 0 0 0.5rem;"><strong style="color: var(--primary-color);">{{ hourly_tariff.name }}</strong></p>
+        <p style="margin: 0;">
+            <strong style="color: var(--primary-color);">{{ "%.2f"|format(hourly_tariff.price) }} ₽</strong> за 1 час. Итоговая сумма считается по длительности выбранного интервала (пропорционально часам).
+        </p>
+        {% if hourly_tariff.get_status() == 'temporarily_unavailable' %}
+        <p style="margin: 0.75rem 0 0; color: #fde68a;">Внимание: тариф временно отмечен как недоступный — уточните возможность записи у клуба.</p>
+        {% endif %}
+    </div>
+
+    <p class="form-help" style="margin-bottom: 1rem;">Клуб работает <strong>круглосуточно</strong>. Минимальная длительность бронирования — <strong>1 час</strong>.</p>
+
+    <form method="POST" action="{{ url_for('book_tariff', club_id=club.id) }}" class="booking-form" id="bookingForm"
+          data-price-hour="{{ hourly_tariff.price }}">
+        <div class="form-group">
+            <label for="booking_date">Дата:</label>
+            <input type="date" name="booking_date" id="booking_date" class="form-control" required>
+        </div>
+
+        <div class="form-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div class="form-group" style="flex: 1; min-width: 140px;">
+                <label for="booking_time">Время начала:</label>
+                <input type="time" name="booking_time" id="booking_time" class="form-control" required>
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 140px;">
+                <label for="booking_end_time">Время окончания:</label>
+                <input type="time" name="booking_end_time" id="booking_end_time" class="form-control" required>
+            </div>
+        </div>
+
+        <p id="price-estimate" style="font-weight: 600; color: var(--primary-color); margin: 0 0 1rem;"></p>
+
+        <div class="form-group">
+            <label for="notes">Комментарий:</label>
+            <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Пожелания по месту или зоне"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-large">Забронировать</button>
+        <a href="{{ url_for('club_detail', club_id=club.id) }}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+
+<script>
+(function() {
+    const form = document.getElementById('bookingForm');
+    const dateInp = document.getElementById('booking_date');
+    const startInp = document.getElementById('booking_time');
+    const endInp = document.getElementById('booking_end_time');
+    const estimateEl = document.getElementById('price-estimate');
+    const priceHour = parseFloat(form.dataset.priceHour) || 0;
+    const MIN_MINUTES = 60;
+
+    dateInp.min = new Date().toISOString().split('T')[0];
+
+    function parseTimeToMinutes(t) {
+        if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+    }
+
+    function updateEstimate() {
+        const sm = parseTimeToMinutes(startInp.value);
+        const em = parseTimeToMinutes(endInp.value);
+        if (sm == null || em == null || em <= sm) {
+            estimateEl.textContent = '';
+            return;
+        }
+        const minutes = em - sm;
+        if (minutes < MIN_MINUTES) {
+            estimateEl.textContent = 'Выберите интервал не короче 1 часа.';
+            estimateEl.style.color = '#fbbf24';
+            return;
+        }
+        estimateEl.style.color = '#b8e86c';
+        const hours = minutes / 60;
+        const total = (priceHour * hours).toFixed(2);
+        estimateEl.textContent = 'Ориентировочно: ' + total + ' ₽ (' + minutes + ' мин, ' + hours.toFixed(2) + ' ч)';
+    }
+
+    [startInp, endInp].forEach(function(el) {
+        el.addEventListener('change', updateEstimate);
+        el.addEventListener('input', updateEstimate);
+    });
+    updateEstimate();
+
+    form.addEventListener('submit', function(e) {
+        const sm = parseTimeToMinutes(startInp.value);
+        const em = parseTimeToMinutes(endInp.value);
+        if (sm != null && em != null && em > sm && (em - sm) < MIN_MINUTES) {
+            e.preventDefault();
+            alert('Минимальная длительность бронирования — 1 час.');
+        }
+    });
+})();
+</script>
+{% endblock %}

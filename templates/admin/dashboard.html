@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель - Платформа компьютерных клубов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header-section">
+        <h1>Админ-панель</h1>
+        <p class="admin-welcome">Добро пожаловать, {{ current_user.get_full_name() }}!</p>
+    </div>
+
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Главная</a>
+        <a href="{{ url_for('admin_reviews', status='pending') }}" class="btn btn-secondary">
+            Модерация отзывов
+            {% if stats.pending_reviews > 0 %}
+            <span class="badge">{{ stats.pending_reviews }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('admin_clubs') }}" class="btn btn-secondary">Управление клубами</a>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">Управление пользователями</a>
+        <a href="{{ url_for('admin_owners') }}" class="btn btn-secondary">Управление владельцами</a>
+        <a href="{{ url_for('admin_cashbox') }}" class="btn btn-secondary">Касса</a>
+        <a href="{{ url_for('admin_support') }}" class="btn btn-secondary">
+            Техподдержка
+            {% if stats.support_unread > 0 %}
+            <span class="badge">{{ stats.support_unread }}</span>
+            {% endif %}
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Пользователи</h3>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <a href="{{ url_for('admin_users') }}" class="stat-link">Управление →</a>
+        </div>
+        <div class="stat-card">
+            <h3>Владельцы</h3>
+            <div class="stat-value">{{ stats.total_owners }}</div>
+            <a href="{{ url_for('admin_owners') }}" class="stat-link">Управление →</a>
+        </div>
+        <div class="stat-card">
+            <h3>Клубы</h3>
+            <div class="stat-value">{{ stats.total_clubs }}</div>
+            <a href="{{ url_for('admin_clubs') }}" class="stat-link">Управление →</a>
+        </div>
+        <div class="stat-card">
+            <h3>Отзывы на модерации</h3>
+            <div class="stat-value">{{ stats.pending_reviews }}</div>
+            <a href="{{ url_for('admin_reviews', status='pending') }}" class="stat-link">Модерировать →</a>
+        </div>
+        <div class="stat-card">
+            <h3>Всего отзывов</h3>
+            <div class="stat-value">{{ stats.total_reviews }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Бронирования</h3>
+            <div class="stat-value">{{ stats.total_bookings }}</div>
+            <div class="stat-subtitle">{{ stats.pending_bookings }} ожидают</div>
+        </div>
+        <div class="stat-card">
+            <h3>Техподдержка</h3>
+            <div class="stat-value">{{ stats.support_unread }}</div>
+            <a href="{{ url_for('admin_support') }}" class="stat-link">Открыть чаты →</a>
+        </div>
+        <div class="stat-card">
+            <h3>Доходы</h3>
+            <div class="stat-value">{{ "%.2f"|format(stats.total_income) }} ₽</div>
+            <a href="{{ url_for('admin_cashbox') }}" class="stat-link">Касса →</a>
+        </div>
+    </div>
+
+    {% if pending_reviews %}
+    <div class="dashboard-section">
+        <h2>Отзывы на модерации</h2>
+        <div class="reviews-list">
+            {% for review in pending_reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div>
+                        <strong>{{ review.user.first_name }} {{ review.user.last_name }}</strong>
+                        <span class="review-date">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                    </div>
+                    <div class="review-rating">{{ review.overall_rating }}</div>
+                </div>
+                <p class="review-club">Клуб: {{ review.club.name }}</p>
+                {% if review.comment %}
+                <p class="review-comment">{{ review.comment }}</p>
+                {% endif %}
+                <div class="review-actions">
+                    <form method="POST" action="{{ url_for('admin_approve_review', review_id=review.id) }}" style="display: inline-block; margin-right: 0.5rem;">
+                        <button type="submit" class="btn btn-success btn-small">Одобрить</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin_reject_review', review_id=review.id) }}" style="display: inline-block; margin-right: 0.5rem;">
+                        <button type="submit" class="btn btn-danger btn-small">Отклонить</button>
+                    </form>
+                    <a href="{{ url_for('admin_reviews') }}" class="btn btn-secondary btn-small">Подробнее</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if recent_clubs %}
+    <div class="dashboard-section">
+        <h2>Последние клубы</h2>
+        <div class="clubs-list">
+            {% for club in recent_clubs %}
+            <div class="club-card">
+                <h3>{{ club.name }}</h3>
+                <p>{{ club.address }}</p>
+                <div class="club-status">
+                    <span class="status-badge {% if club.is_verified %}status-verified{% else %}status-unverified{% endif %}">
+                        {% if club.is_verified %}Верифицирован{% else %}Не верифицирован{% endif %}
+                    </span>
+                    <span class="status-badge {% if club.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if club.is_active %}Активен{% else %}Неактивен{% endif %}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

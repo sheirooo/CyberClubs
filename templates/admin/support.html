@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Техподдержка — админ-панель{% endblock %}
+
+{% block content %}
+<div class="container admin-support-page">
+    <div class="dashboard-header-section">
+        <h1>Техподдержка</h1>
+        <p class="admin-welcome">Диалоги с клиентами и владельцами клубов по вопросам работы платформы</p>
+    </div>
+
+    <div class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Главная</a>
+        <a href="{{ url_for('admin_reviews', status='pending') }}" class="btn btn-secondary">Модерация отзывов</a>
+        <a href="{{ url_for('admin_clubs') }}" class="btn btn-secondary">Клубы</a>
+        <a href="{{ url_for('admin_cashbox') }}" class="btn btn-secondary">Касса</a>
+    </div>
+
+    <div
+        id="adminSupportApp"
+        class="admin-support-layout"
+        data-threads-url="{{ url_for('api_admin_support_threads') }}"
+        data-unread-url="{{ url_for('api_admin_support_unread_total') }}"
+    >
+        <aside class="admin-support-sidebar">
+            <h2 class="admin-support-sidebar-title">Обращения</h2>
+            <div id="adminSupportThreadList" class="admin-support-thread-list"></div>
+            <p class="admin-support-hint">Список обновляется автоматически. Выберите диалог слева.</p>
+        </aside>
+        <section class="admin-support-chat">
+            <div id="adminSupportThreadTitle" class="admin-support-chat-title">Выберите обращение</div>
+            <div id="adminSupportMessages" class="admin-support-messages"></div>
+            <form id="adminSupportForm" class="admin-support-compose" hidden>
+                <textarea id="adminSupportInput" class="form-control" rows="2" placeholder="Ответ пользователю…" required></textarea>
+                <button type="submit" class="btn btn-primary">Отправить</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin-support.js') }}"></script>
+{% endblock %}

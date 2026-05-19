@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Компьютерные клубы - Платформа компьютерных клубов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Каталог компьютерных клубов</h1>
+    
+    <div class="search-section">
+        <form method="GET" action="{{ url_for('clubs_list') }}" class="search-form">
+            <input type="text" name="search" placeholder="Поиск по названию или адресу..." 
+                   value="{{ search }}" class="search-input">
+            <button type="submit" class="btn btn-primary">Найти</button>
+        </form>
+    </div>
+
+    {% if clubs %}
+    <div class="clubs-grid">
+        {% for item in clubs %}
+        <div class="club-card">
+            <div class="club-header">
+                <h3><a href="{{ url_for('club_detail', club_id=item.club.id) }}">{{ item.club.name }}</a></h3>
+                <div class="rating">
+                    <span class="rating-value">{{ item.rating }}</span>
+                    <span class="stars">⭐</span>
+                    <span class="reviews-count">({{ item.reviews_count }})</span>
+                </div>
+            </div>
+            <p class="club-address">📍 {{ item.club.address }}</p>
+            {% if item.club.description %}
+            <p class="club-description">{{ item.club.description[:150] }}{% if item.club.description|length > 150 %}...{% endif %}</p>
+            {% endif %}
+            <div class="club-hours">
+                <span>🕐 Круглосуточно</span>
+            </div>
+            <a href="{{ url_for('club_detail', club_id=item.club.id) }}" class="btn btn-secondary">Подробнее</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-data">Компьютерные клубы не найдены</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Пополнение баланса{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <h1>Пополнение баланса</h1>
+        
+        <div class="balance-info" style="background: rgba(184, 232, 108, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border: 1px solid var(--border-color); color: var(--text-color);">
+            <h3>Текущий баланс: <strong style="color: var(--primary-color);">{{ "%.2f"|format(current_user.balance or 0) }} руб.</strong></h3>
+            <p style="margin-top: 0.5rem; color: var(--text-muted);">
+                Средства на балансе используются для <strong>оплаты тарифов</strong> в разделе «Подписки». Сумма списания зависит от выбранного плана.
+            </p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('topup_balance') }}" class="auth-form">
+            <div class="form-group">
+                <label for="amount">Сумма пополнения (руб.):</label>
+                <input type="number" id="amount" name="amount" class="form-control" 
+                       min="100" step="100" value="500" required>
+                <small class="form-help">Минимальная сумма: 100 руб.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="payment_method">Способ оплаты:</label>
+                <select id="payment_method" name="payment_method" class="form-control" required>
+                    <option value="card">Банковская карта</option>
+                    <option value="yoomoney">ЮMoney</option>
+                    <option value="sberbank">Сбербанк Онлайн</option>
+                    <option value="qiwi">QIWI Кошелек</option>
+                    <option value="other">Другое</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Комментарий (необязательно):</label>
+                <textarea id="description" name="description" class="form-control" rows="3" 
+                          placeholder="Дополнительная информация о платеже..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Пополнить баланс</button>
+        </form>
+        
+        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(251, 191, 36, 0.1); border-radius: 8px; border-left: 4px solid var(--warning-color);">
+            <p style="margin: 0; color: #fde68a;">
+                <strong>Внимание:</strong> Это демонстрационная версия. В реальной системе здесь будет подключена платежная система.
+            </p>
+        </div>
+        
+        <div style="margin-top: 1rem;">
+            <a href="{{ url_for('create_club') }}" class="btn btn-secondary">← Назад к созданию клуба</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

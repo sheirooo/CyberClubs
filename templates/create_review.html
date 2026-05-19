@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Оставить отзыв - Платформа компьютерных клубов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Оставить отзыв</h1>
+    <p>Клуб: <strong>{{ booking.club.name }}</strong></p>
+    <p>Тариф: <strong>{{ booking.tariff.name }}</strong></p>
+    <p>Дата посещения: <strong>{{ booking.booking_date.strftime('%d.%m.%Y') }}</strong></p>
+    {% if booking.booking_end_time %}
+    <p>Интервал: <strong>{{ booking.booking_time.strftime('%H:%M') }} — {{ booking.booking_end_time.strftime('%H:%M') }}</strong></p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('create_review', booking_id=booking.id) }}" class="review-form">
+        <div class="rating-section">
+            <h3>Оцените качество посещения</h3>
+            
+            <div class="form-group">
+                <label for="quality_rating">Качество обслуживания:</label>
+                <select name="quality_rating" id="quality_rating" class="form-control" required>
+                    <option value="">-- Выберите оценку --</option>
+                    <option value="5">5 - Отлично</option>
+                    <option value="4">4 - Хорошо</option>
+                    <option value="3">3 - Удовлетворительно</option>
+                    <option value="2">2 - Плохо</option>
+                    <option value="1">1 - Очень плохо</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="speed_rating">Комфорт:</label>
+                <select name="speed_rating" id="speed_rating" class="form-control" required>
+                    <option value="">-- Выберите оценку --</option>
+                    <option value="5">5 - Очень быстро</option>
+                    <option value="4">4 - Быстро</option>
+                    <option value="3">3 - Нормально</option>
+                    <option value="2">2 - Медленно</option>
+                    <option value="1">1 - Очень медленно</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="price_rating">Соответствие цены:</label>
+                <select name="price_rating" id="price_rating" class="form-control" required>
+                    <option value="">-- Выберите оценку --</option>
+                    <option value="5">5 - Отличное соотношение</option>
+                    <option value="4">4 - Хорошее соотношение</option>
+                    <option value="3">3 - Удовлетворительно</option>
+                    <option value="2">2 - Завышена</option>
+                    <option value="1">1 - Сильно завышена</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="staff_rating">Вежливость персонала:</label>
+                <select name="staff_rating" id="staff_rating" class="form-control" required>
+                    <option value="">-- Выберите оценку --</option>
+                    <option value="5">5 - Очень вежливо</option>
+                    <option value="4">4 - Вежливо</option>
+                    <option value="3">3 - Нормально</option>
+                    <option value="2">2 - Невежливо</option>
+                    <option value="1">1 - Грубо</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="comment">Комментарий (необязательно):</label>
+            <textarea name="comment" id="comment" class="form-control" rows="5" placeholder="Опишите ваши впечатления..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-large">Отправить отзыв</button>
+        <a href="{{ url_for('profile') }}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}
+
+

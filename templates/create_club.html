@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+
+{% block title %}Создание клуба - Платформа компьютерных клубов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <h1>Создание нового клуба</h1>
+        <p class="form-subtitle">Заполните информацию о вашем компьютерном клубе</p>
+        
+        <div class="balance-info" style="background: rgba(184, 232, 108, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--primary-color); color: var(--text-color);">
+            <h3 style="margin-top: 0;">
+                Баланс: <strong style="color: var(--primary-color);">{{ "%.2f"|format(balance) }} руб.</strong>
+            </h3>
+            <p style="margin: 0;">
+                Размещение клубов на платформе включено в ваш тариф (лимит по подписке). Баланс используется для оплаты тарифов в разделе «Подписки».
+            </p>
+            <a href="{{ url_for('topup_balance') }}" class="btn btn-secondary" style="margin-top: 1rem;">Пополнить баланс</a>
+        </div>
+        
+        <form method="POST" action="{{ url_for('create_club') }}" class="auth-form">
+            <div class="form-group">
+                <label for="name">Название клуба *</label>
+                <input type="text" id="name" name="name" class="form-control" required 
+                       placeholder="Например: Cyber Arena"
+                       maxlength="200"
+                       minlength="2">
+                <small class="form-help">От 2 до 200 символов</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Телефон *</label>
+                <input type="tel" id="phone" name="phone" class="form-control" required 
+                       pattern="\+7\d{10}"
+                       placeholder="+79991234567"
+                       title="Телефон должен начинаться с +7 и содержать 12 символов (например: +79991234567)"
+                       maxlength="12">
+                <small class="form-help">Формат: +7XXXXXXXXXX (12 символов)</small>
+            </div>
+            
+            <div class="form-group" style="position: relative;">
+                <label for="address">Адрес *</label>
+                <input type="text" id="address" name="address" class="form-control" required 
+                       placeholder="Начните вводить адрес..."
+                       maxlength="500"
+                       minlength="5">
+                <input type="hidden" id="latitude" name="latitude">
+                <input type="hidden" id="longitude" name="longitude">
+                <small class="form-help">Начните вводить адрес, и появятся подсказки. Выберите адрес из списка. От 5 до 500 символов.</small>
+                <div id="address-suggest" class="address-suggest"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Описание</label>
+                <textarea id="description" name="description" class="form-control" rows="4" 
+                          placeholder="Расскажите о вашем клубе, его преимуществах, зонах и тарифах"
+                          maxlength="2000"></textarea>
+                <small class="form-help">Необязательное поле. Максимум 2000 символов.</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-large">Создать клуб</button>
+                <a href="{{ url_for('owner_dashboard') }}" class="btn btn-secondary btn-large">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/yandex-maps.js') }}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action="{{ url_for('create_club') }}"]');
+    const phoneInput = document.getElementById('phone');
+    const nameInput = document.getElementById('name');
+    const addressInput = document.getElementById('address');
+    const descriptionInput = document.getElementById('description');
+    
+    // Валидация телефона при вводе
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            // Убираем все символы кроме цифр и +
+            let value = e.target.value.replace(/[^\d+]/g, '');
+            
+            // Если первая цифра 7 или 8, заменяем на +7
+            if (value.startsWith('7') || value.startsWith('8')) {
+                value = '+7' + value.substring(1);
+            }
+            // Если не начинается с +7, добавляем +7
+            else if (!value.startsWith('+7')) {
+                if (value.startsWith('+')) {
+                    value = '+7' + value.substring(1);
+                } else {
+                    value = '+7' + value;
+                }
+            }
+            
+            // Ограничиваем длину до 12 символов
+            if (value.length > 12) {
+                value = value.substring(0, 12);
+            }
+            
+            e.target.value = value;
+        });
+        
+        phoneInput.addEventListener('blur', function(e) {
+            const value = e.target.value.replace(/[\s\(\)\-]/g, '');
+            if (value && (!value.startsWith('+7') || value.length !== 12 || !value.substring(2).match(/^\d+$/))) {
+                e.target.setCustomValidity('Телефон должен начинаться с +7 и содержать 12 символов (например: +79991234567)');
+            } else {
+                e.target.setCustomValidity('');
+            }
+        });
+    }
+    
+    // Валидация формы при отправке
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            // Проверка телефона
+            if (phoneInput) {
+                const phone = phoneInput.value.replace(/[\s\(\)\-]/g, '');
+                if (!phone.startsWith('+7') || phone.length !== 12 || !phone.substring(2).match(/^\d+$/)) {
+                    alert('Телефон должен начинаться с +7 и содержать 12 символов (например: +79991234567)');
+                    phoneInput.focus();
+                    isValid = false;
+                }
+            }
+            
+            // Проверка названия
+            if (nameInput && nameInput.value.trim().length < 2) {
+                alert('Название клуба должно содержать минимум 2 символа');
+                nameInput.focus();
+                isValid = false;
+            }
+            
+            // Проверка адреса
+            if (addressInput && addressInput.value.trim().length < 5) {
+                alert('Адрес должен содержать минимум 5 символов');
+                addressInput.focus();
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

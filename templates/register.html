@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - Платформа компьютерных клубов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <h1>Регистрация</h1>
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="registerForm">
+            <div class="form-group">
+                <label for="user_type">Тип регистрации:</label>
+                <select name="user_type" id="user_type" class="form-control" required onchange="toggleFormFields()">
+                    <option value="client">Клиент</option>
+                    <option value="owner">Владелец</option>
+                </select>
+            </div>
+
+            <!-- Общие поля -->
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" class="form-control" 
+                       pattern="[^@]+@[^@]+\.[^@]+" 
+                       title="Email должен содержать символ @" 
+                       required>
+                <small class="form-help">Email должен содержать символ @</small>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль:</label>
+                <input type="password" id="password" name="password" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Телефон:</label>
+                <input type="tel" id="phone" name="phone" class="form-control" 
+                       pattern="\+7\d{10}" 
+                       placeholder="+79991234567"
+                       title="Телефон должен начинаться с +7 и содержать 12 символов (например: +79991234567)" 
+                       maxlength="12"
+                       required>
+                <small class="form-help">Формат: +7XXXXXXXXXX (12 символов)</small>
+            </div>
+
+            <!-- Поля для клиента -->
+            <div id="clientFields">
+                <div class="form-group">
+                    <label for="first_name">Имя:</label>
+                    <input type="text" id="first_name" name="first_name" class="form-control" 
+                           pattern="[А-Яа-яЁё\s\-\']+" 
+                           title="Имя должно содержать только русские буквы" 
+                           required>
+                    <small class="form-help">Только русские буквы</small>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Фамилия:</label>
+                    <input type="text" id="last_name" name="last_name" class="form-control" 
+                           pattern="[А-Яа-яЁё\s\-\']+" 
+                           title="Фамилия должна содержать только русские буквы" 
+                           required>
+                    <small class="form-help">Только русские буквы</small>
+                </div>
+            </div>
+
+            <!-- Поля для владельца клуба -->
+            <div id="ownerClubFields" style="display: none;">
+                <div class="owner-register-notice" style="background: rgba(251, 191, 36, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid var(--warning-color);">
+                    <h3 style="margin-top: 0; color: #fde68a; font-size: 1.1rem;">📋 Подписка</h3>
+                    <p style="margin-bottom: 0.5rem; color: #fde68a;">
+                        Размещение клубов на платформе доступно по <strong>тарифным планам</strong> (лимит клубов и срок указаны в каждом тарифе).
+                    </p>
+                    <p style="margin: 0; color: rgba(253, 230, 138, 0.9); font-size: 0.9rem;">
+                        После входа оформите подписку в кабинете владельца и при необходимости пополните баланс для оплаты тарифа.
+                    </p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="owner_first_name">Имя *</label>
+                    <input type="text" id="owner_first_name" name="first_name" class="form-control" 
+                           pattern="[А-Яа-яЁё\s\-\']+" 
+                           title="Имя должно содержать только русские буквы"
+                           placeholder="Ваше имя">
+                    <small class="form-help">Только русские буквы</small>
+                </div>
+                <div class="form-group">
+                    <label for="owner_last_name">Фамилия *</label>
+                    <input type="text" id="owner_last_name" name="last_name" class="form-control" 
+                           pattern="[А-Яа-яЁё\s\-\']+" 
+                           title="Фамилия должна содержать только русские буквы"
+                           placeholder="Ваша фамилия">
+                    <small class="form-help">Только русские буквы</small>
+                </div>
+                <div class="form-group">
+                    <label for="company_name">Название компании (опционально)</label>
+                    <input type="text" id="company_name" name="company_name" class="form-control" 
+                           placeholder="Название вашей компании">
+                    <small class="form-help">После регистрации вы сможете создать несколько клубов</small>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        </form>
+        <p class="auth-link">
+            Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a>
+        </p>
+    </div>
+</div>
+
+<script>
+function toggleFormFields() {
+    const userType = document.getElementById('user_type').value;
+    const clientFields = document.getElementById('clientFields');
+    const ownerClubFields = document.getElementById('ownerClubFields');
+    
+    if (userType === 'client') {
+        clientFields.style.display = 'block';
+        ownerClubFields.style.display = 'none';
+        // Делаем поля клиента обязательными
+        document.getElementById('first_name').required = true;
+        document.getElementById('last_name').required = true;
+        // Делаем поля владельца необязательными
+        document.getElementById('owner_first_name').required = false;
+        document.getElementById('owner_last_name').required = false;
+    } else {
+        clientFields.style.display = 'none';
+        ownerClubFields.style.display = 'block';
+        // Делаем поля клиента необязательными
+        document.getElementById('first_name').required = false;
+        document.getElementById('last_name').required = false;
+        // Делаем поля владельца обязательными
+        document.getElementById('owner_first_name').required = true;
+        document.getElementById('owner_last_name').required = true;
+    }
+}
+
+// Валидация телефона при вводе
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            // Убираем все символы кроме цифр и +
+            let value = e.target.value.replace(/[^\d+]/g, '');
+            
+            // Если первая цифра 7 или 8, заменяем на +7
+            if (value.startsWith('7') || value.startsWith('8')) {
+                value = '+7' + value.substring(1);
+            }
+            // Если не начинается с +7, добавляем +7
+            else if (!value.startsWith('+7')) {
+                if (value.startsWith('+')) {
+                    value = '+7' + value.substring(1);
+                } else {
+                    value = '+7' + value;
+                }
+            }
+            
+            // Ограничиваем длину до 12 символов
+            if (value.length > 12) {
+                value = value.substring(0, 12);
+            }
+            
+            e.target.value = value;
+        });
+    }
+    
+    // Валидация имени и фамилии (только русские буквы)
+    const nameInputs = ['first_name', 'last_name', 'owner_first_name', 'owner_last_name'];
+    nameInputs.forEach(function(inputId) {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', function(e) {
+                // Разрешаем только русские буквы, пробелы, дефисы и апострофы
+                e.target.value = e.target.value.replace(/[^А-Яа-яЁё\s\-\']/g, '');
+            });
+        }
+    });
+    
+    // Валидация формы при отправке
+    const registerForm = document.getElementById('registerForm');
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+            const userType = document.getElementById('user_type').value;
+            const clientFields = document.getElementById('clientFields');
+            const ownerClubFields = document.getElementById('ownerClubFields');
+            
+            // Отключаем скрытые поля, чтобы они не отправлялись
+            if (userType === 'client') {
+                // Отключаем поля владельца
+                const ownerInputs = ownerClubFields.querySelectorAll('input, select, textarea');
+                ownerInputs.forEach(input => {
+                    input.disabled = true;
+                });
+            } else {
+                // Отключаем поля клиента
+                const clientInputs = clientFields.querySelectorAll('input, select, textarea');
+                clientInputs.forEach(input => {
+                    input.disabled = true;
+                });
+            }
+            
+            let isValid = true;
+            
+            // Проверка email
+            const email = document.getElementById('email').value;
+            if (!email.includes('@')) {
+                alert('Email должен содержать символ @');
+                isValid = false;
+            }
+            
+            // Проверка телефона
+            const phone = document.getElementById('phone').value;
+            const phoneClean = phone.replace(/[\s\(\)\-]/g, '');
+            if (!phoneClean.startsWith('+7') || phoneClean.length !== 12 || !phoneClean.substring(2).match(/^\d+$/)) {
+                alert('Телефон должен начинаться с +7 и содержать 12 символов (например: +79991234567)');
+                isValid = false;
+            }
+            
+            // Проверка имени и фамилии в зависимости от типа пользователя
+            if (userType === 'client') {
+                const firstName = document.getElementById('first_name').value.trim();
+                const lastName = document.getElementById('last_name').value.trim();
+                const russianPattern = /^[А-Яа-яЁё\s\'-]+$/;
+                
+                if (!firstName || !russianPattern.test(firstName)) {
+                    alert('Имя должно содержать только русские буквы');
+                    isValid = false;
+                }
+                if (!lastName || !russianPattern.test(lastName)) {
+                    alert('Фамилия должна содержать только русские буквы');
+                    isValid = false;
+                }
+            } else {
+                const firstName = document.getElementById('owner_first_name').value.trim();
+                const lastName = document.getElementById('owner_last_name').value.trim();
+                const russianPattern = /^[А-Яа-яЁё\s\'-]+$/;
+                
+                if (!firstName || !russianPattern.test(firstName)) {
+                    alert('Имя должно содержать только русские буквы');
+                    isValid = false;
+                }
+                if (!lastName || !russianPattern.test(lastName)) {
+                    alert('Фамилия должна содержать только русские буквы');
+                    isValid = false;
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                // Включаем поля обратно, если валидация не прошла
+                if (userType === 'client') {
+                    const ownerInputs = ownerClubFields.querySelectorAll('input, select, textarea');
+                    ownerInputs.forEach(input => {
+                        input.disabled = false;
+                    });
+                } else {
+                    const clientInputs = clientFields.querySelectorAll('input, select, textarea');
+                    clientInputs.forEach(input => {
+                        input.disabled = false;
+                    });
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+

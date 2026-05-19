@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления - {{ owner.get_full_name() }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="owner-header">
+        <div class="owner-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </div>
+        <div class="owner-header-info">
+            <h1>{{ owner.get_full_name() }}</h1>
+            {% if owner.company_name %}
+            <p class="company-name">{{ owner.company_name }}</p>
+            {% endif %}
+            <p class="owner-email">{{ owner.email }}</p>
+            {% if owner.phone %}
+            <p class="owner-phone">📞 {{ owner.phone }}</p>
+            {% endif %}
+            <div class="balance-display">
+                <strong>💰 Баланс: {{ "%.2f"|format(owner.balance or 0) }} руб.</strong>
+                <span class="balance-display-hint">(для оплаты тарифов в «Подписках»)</span>
+            </div>
+        </div>
+        <div class="owner-actions">
+            <a href="{{ url_for('topup_balance') }}" class="btn btn-secondary" style="margin-right: 0.5rem;">💰 Пополнить баланс</a>
+            <a href="{{ url_for('owner_subscriptions') }}" class="btn btn-secondary" style="margin-right: 0.5rem;">Подписки</a>
+            <a href="{{ url_for('create_club') }}" class="btn btn-primary">+ Создать клуб</a>
+        </div>
+    </div>
+
+    {% if clubs %}
+    <div class="owner-section">
+        <div class="section-header">
+            <h2>Мои клубы ({{ clubs|length }})</h2>
+        </div>
+        <div class="clubs-owner-grid">
+            {% for c in clubs %}
+            <div class="club-owner-card">
+                <div class="club-owner-header">
+                    <h3><a href="{{ url_for('select_club', club_id=c.id) }}">{{ c.name }}</a></h3>
+                    {% if c.is_active %}
+                    <span class="status-badge status-active">Активен</span>
+                    {% else %}
+                    <span class="status-badge status-inactive">Неактивен</span>
+                    {% endif %}
+                </div>
+                <div class="club-owner-body">
+                    <p class="club-address">📍 {{ c.address }}</p>
+                    <p class="club-phone">📞 {{ c.phone }}</p>
+                    <p class="club-hours">🕐 Круглосуточно</p>
+                    <div class="club-stats">
+                        <div class="stat-mini">
+                            <span class="stat-mini-label">Рейтинг:</span>
+                            <span class="stat-mini-value">{{ c.get_average_rating() }}</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-mini-label">Отзывов:</span>
+                            <span class="stat-mini-value">{{ c.reviews|length }}</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-mini-label">Бронирований:</span>
+                            <span class="stat-mini-value">{{ c.bookings|length }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="club-owner-footer">
+                    <a href="{{ url_for('select_club', club_id=c.id) }}" class="btn btn-primary btn-small">Управлять</a>
+                    <a href="{{ url_for('club_detail', club_id=c.id) }}" class="btn btn-secondary btn-small">Посмотреть</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="owner-section empty-state">
+        <div class="empty-state-content">
+            <div class="empty-state-icon">🏢</div>
+            <h2>У вас пока нет клубов</h2>
+            <p>Создайте первый компьютерный клуб и начните принимать бронирования. Сначала оформите подписку — без неё добавление клуба недоступно.</p>
+            
+            <div style="background: rgba(184, 232, 108, 0.1); padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; max-width: 520px; margin-left: auto; margin-right: auto; border-left: 4px solid var(--primary-color); color: var(--text-color);">
+                <h3 style="margin-top: 0; color: var(--primary-color);">
+                    💰 Баланс: {{ "%.2f"|format(owner.balance or 0) }} руб.
+                </h3>
+                <p style="margin-bottom: 0.75rem;">
+                    Тарифы и лимиты клубов задаются в разделе «Подписки». Оплата тарифа списывается с баланса.
+                </p>
+                <a href="{{ url_for('owner_subscriptions') }}" class="btn btn-primary" style="margin-right: 0.5rem;">Выбрать тариф</a>
+                <a href="{{ url_for('topup_balance') }}" class="btn btn-secondary">Пополнить баланс</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

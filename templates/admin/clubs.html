@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Управление клубами - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header-section">
+        <h1>Управление клубами</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Назад в админ-панель</a>
+    </div>
+
+    <div class="admin-filters">
+        <form method="GET" action="{{ url_for('admin_clubs') }}" class="search-form">
+            <input type="text" name="search" placeholder="Поиск по названию или адресу..." 
+                   value="{{ search }}" class="search-input">
+            <select name="status" class="form-control">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Все</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Активные</option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Неактивные</option>
+                <option value="unverified" {% if status_filter == 'unverified' %}selected{% endif %}>Не верифицированные</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Найти</button>
+        </form>
+    </div>
+
+    {% if clubs %}
+    <div class="clubs-grid">
+        {% for club in clubs %}
+        <div class="club-card">
+            <div class="club-header">
+                <h3>{{ club.name }}</h3>
+                <div class="club-status">
+                    <span class="status-badge {% if club.is_verified %}status-verified{% else %}status-unverified{% endif %}">
+                        {% if club.is_verified %}✓ Верифицирован{% else %}✗ Не верифицирован{% endif %}
+                    </span>
+                    <span class="status-badge {% if club.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if club.is_active %}Активен{% else %}Неактивен{% endif %}
+                    </span>
+                </div>
+            </div>
+            <p class="club-address">{{ club.address }}</p>
+            <p class="club-admin-owner">Владелец: {{ club.owner.get_full_name() }}</p>
+            <p class="club-admin-rating">Рейтинг: {{ club.get_average_rating() }} ({{ club.reviews|length }} отзывов)</p>
+            
+            <div class="club-admin-actions">
+                <a href="{{ url_for('club_detail', club_id=club.id) }}" 
+                   class="btn btn-secondary btn-small">Просмотр</a>
+                
+                {% if not club.is_verified %}
+                <form method="POST" action="{{ url_for('admin_verify_club', club_id=club.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-success btn-small">Верифицировать</button>
+                </form>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('admin_toggle_club_active', club_id=club.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-warning btn-small">
+                        {% if club.is_active %}Деактивировать{% else %}Активировать{% endif %}
+                    </button>
+                </form>
+                
+                <form method="POST" action="{{ url_for('admin_delete_club', club_id=club.id) }}" 
+                      onsubmit="return confirm('Вы уверены, что хотите удалить этот клуб? Это действие нельзя отменить.');" 
+                      style="display: inline;">
+                    <button type="submit" class="btn btn-danger btn-small">Удалить</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-data">Клубы не найдены</p>
+    {% endif %}
+</div>
+{% endblock %}

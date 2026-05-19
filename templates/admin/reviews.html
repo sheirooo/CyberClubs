@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Модерация отзывов - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header-section">
+        <h1>Модерация отзывов</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Назад в админ-панель</a>
+    </div>
+
+    <div class="admin-filters">
+        <a href="{{ url_for('admin_reviews', status='all') }}" 
+           class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Все
+        </a>
+        <a href="{{ url_for('admin_reviews', status='pending') }}" 
+           class="btn {% if status_filter == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">
+            На модерации
+        </a>
+        <a href="{{ url_for('admin_reviews', status='approved') }}" 
+           class="btn {% if status_filter == 'approved' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Одобренные
+        </a>
+        <a href="{{ url_for('admin_reviews', status='rejected') }}" 
+           class="btn {% if status_filter == 'rejected' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Отклоненные
+        </a>
+    </div>
+
+    {% if reviews %}
+    <div class="reviews-list">
+        {% for review in reviews %}
+        <div class="review-card">
+            <div class="review-header">
+                <div>
+                    <strong>{{ review.user.first_name }} {{ review.user.last_name }}</strong>
+                    <span class="review-date">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                <div class="review-rating">{{ review.overall_rating }}</div>
+            </div>
+            <p class="review-club">
+                <strong>Клуб:</strong> 
+                <a href="{{ url_for('club_detail', club_id=review.club.id) }}">
+                    {{ review.club.name }}
+                </a>
+            </p>
+            <div class="review-details">
+                <div class="review-detail-item">
+                    <span>Качество:</span>
+                    <span>{{ review.quality_rating }}/5</span>
+                </div>
+                <div class="review-detail-item">
+                    <span>Скорость:</span>
+                    <span>{{ review.speed_rating }}/5</span>
+                </div>
+                <div class="review-detail-item">
+                    <span>Цена:</span>
+                    <span>{{ review.price_rating }}/5</span>
+                </div>
+                <div class="review-detail-item">
+                    <span>Обслуживание:</span>
+                    <span>{{ review.staff_rating }}/5</span>
+                </div>
+            </div>
+            {% if review.comment %}
+            <p class="review-comment"><strong>Комментарий:</strong> {{ review.comment }}</p>
+            {% endif %}
+            
+            <div class="review-status">
+                {% if review.is_moderated %}
+                    {% if review.is_approved %}
+                        <span class="status-badge status-approved">Одобрен</span>
+                    {% else %}
+                        <span class="status-badge status-rejected">Отклонен</span>
+                    {% endif %}
+                    {% if review.moderation_comment %}
+                        <p class="moderation-comment"><strong>Комментарий модератора:</strong> {{ review.moderation_comment }}</p>
+                    {% endif %}
+                {% else %}
+                    <span class="status-badge status-pending">На модерации</span>
+                {% endif %}
+            </div>
+
+            {% if not review.is_moderated %}
+            <div class="review-actions">
+                <form method="POST" action="{{ url_for('admin_approve_review', review_id=review.id) }}" style="display: inline-block; margin-right: 0.5rem;">
+                    <input type="text" name="comment" placeholder="Комментарий (необязательно)" class="form-control" style="margin-bottom: 0.5rem; width: 300px;">
+                    <button type="submit" class="btn btn-success">Одобрить</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_reject_review', review_id=review.id) }}" style="display: inline-block;">
+                    <input type="text" name="comment" placeholder="Причина отклонения (необязательно)" class="form-control" style="margin-bottom: 0.5rem; width: 300px;">
+                    <button type="submit" class="btn btn-danger">Отклонить</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="review-actions">
+                <form method="POST" action="{{ url_for('admin_delete_review', review_id=review.id) }}" 
+                      onsubmit="return confirm('Вы уверены, что хотите удалить этот отзыв?');" style="display: inline;">
+                    <button type="submit" class="btn btn-danger btn-small">Удалить</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-data">Отзывов не найдено</p>
+    {% endif %}
+</div>
+{% endblock %}

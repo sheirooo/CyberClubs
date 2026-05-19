@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Касса - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header-section">
+        <h1>Касса</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Назад в админ-панель</a>
+    </div>
+
+    <!-- Статистика -->
+    <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="stat-card">
+            <h3>Доходы</h3>
+            <div class="stat-value" style="font-size: 2rem;">{{ "%.2f"|format(total_income) }} ₽</div>
+        </div>
+        <div class="stat-card">
+            <h3>Расходы</h3>
+            <div class="stat-value" style="font-size: 2rem;">{{ "%.2f"|format(total_expenses) }} ₽</div>
+        </div>
+        <div class="stat-card">
+            <h3>Баланс</h3>
+            <div class="stat-value" style="font-size: 2rem;">{{ "%.2f"|format(total_balance) }} ₽</div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="admin-filters">
+        <form method="GET" action="{{ url_for('admin_cashbox') }}" class="search-form">
+            <input type="text" name="search" placeholder="Поиск по владельцу, email, описанию..." 
+                   value="{{ search }}" class="search-input">
+            <select name="payment_method" class="form-control" style="max-width: 200px;">
+                <option value="">Все способы оплаты</option>
+                <option value="card" {% if payment_method == 'card' %}selected{% endif %}>Банковская карта</option>
+                <option value="yoomoney" {% if payment_method == 'yoomoney' %}selected{% endif %}>ЮMoney</option>
+                <option value="sberbank" {% if payment_method == 'sberbank' %}selected{% endif %}>Сбербанк Онлайн</option>
+                <option value="qiwi" {% if payment_method == 'qiwi' %}selected{% endif %}>QIWI</option>
+                <option value="rental" {% if payment_method == 'rental' %}selected{% endif %}>Архив: размещение клуба</option>
+                <option value="other" {% if payment_method == 'other' %}selected{% endif %}>Другое</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{{ url_for('admin_cashbox') }}" class="btn btn-secondary">Сбросить</a>
+        </form>
+    </div>
+
+    <!-- Статистика по способам оплаты -->
+    {% if payment_methods_stats %}
+    <div class="dashboard-section" style="margin-bottom: 2rem;">
+        <h2>Статистика по способам оплаты</h2>
+        <div class="admin-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Способ оплаты</th>
+                        <th>Количество платежей</th>
+                        <th>Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for method, stats in payment_methods_stats.items() %}
+                    <tr>
+                        <td>
+                            {% if method == 'card' %}Банковская карта
+                            {% elif method == 'yoomoney' %}ЮMoney
+                            {% elif method == 'sberbank' %}Сбербанк Онлайн
+                            {% elif method == 'qiwi' %}QIWI Кошелек
+                            {% elif method == 'rental' %}Архив: размещение клуба
+                            {% else %}{{ method }}{% endif %}
+                        </td>
+                        <td>{{ stats.count }}</td>
+                        <td><strong>{{ "%.2f"|format(stats.amount) }} ₽</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Список платежей -->
+    <div class="dashboard-section">
+        <h2>Все платежи</h2>
+        {% if payments %}
+        <div class="admin-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Владелец</th>
+                        <th>Сумма</th>
+                        <th>Способ оплаты</th>
+                        <th>Описание</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.id }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_owners') }}?search={{ payment.owner.email }}">
+                                {{ payment.owner.get_full_name() }}<br>
+                                <small style="color: var(--text-muted);">{{ payment.owner.email }}</small>
+                            </a>
+                        </td>
+                        <td>
+                            <strong style="color: {% if payment.amount > 0 %}var(--primary-color){% else %}var(--error-color){% endif %};">
+                                {% if payment.amount > 0 %}+{% endif %}{{ "%.2f"|format(payment.amount) }} ₽
+                            </strong>
+                        </td>
+                        <td>
+                            {% if payment.payment_method == 'card' %}Банковская карта
+                            {% elif payment.payment_method == 'yoomoney' %}ЮMoney
+                            {% elif payment.payment_method == 'sberbank' %}Сбербанк Онлайн
+                            {% elif payment.payment_method == 'qiwi' %}QIWI
+                            {% elif payment.payment_method == 'rental' %}Архив: размещение клуба
+                            {% else %}{{ payment.payment_method or '-' }}{% endif %}
+                        </td>
+                        <td>{{ payment.description or '-' }}</td>
+                        <td>
+                            <span class="status-badge {% if payment.status == 'completed' %}status-approved{% else %}status-pending{% endif %}">
+                                {% if payment.status == 'completed' %}Завершен
+                                {% elif payment.status == 'pending' %}Ожидает
+                                {% elif payment.status == 'failed' %}Ошибка
+                                {% else %}{{ payment.status }}{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ payment.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="no-data">Платежи не найдены</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

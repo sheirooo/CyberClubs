@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://api-maps.yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net https://*.yastatic.net; style-src 'self' 'unsafe-inline' https://api-maps.yandex.ru https://*.yandex.ru https://yastatic.net; img-src 'self' data: https://api-maps.yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; connect-src 'self' https://api-maps.yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; font-src 'self' data:;">
+    <title>{% block title %}Платформа компьютерных клубов{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="{{ url_for('index') }}">CyberClub</a>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Меню">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="{{ url_for('index') }}">Главная</a></li>
+                {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('clubs_list') }}">Компьютерные клубы</a></li>
+                    {% if current_user.__class__.__name__ == 'Admin' %}
+                        <li><a href="{{ url_for('admin_dashboard') }}">Админ-панель</a></li>
+                        <li>
+                            <a href="{{ url_for('admin_support') }}">Техподдержка
+                                <span id="adminSupportNavBadge" class="support-nav-badge" style="display: none;" aria-label="Непрочитанные обращения"></span>
+                            </a>
+                        </li>
+                    {% elif current_user.__class__.__name__ == 'User' %}
+                        <li><a href="{{ url_for('profile') }}">Мой профиль</a></li>
+                    {% elif current_user.__class__.__name__ == 'Owner' %}
+                        <li><a href="{{ url_for('owner_dashboard') }}">Профиль</a></li>
+                        <li><a href="{{ url_for('club_dashboard') }}">Панель управления</a></li>
+                        <li><a href="{{ url_for('owner_subscriptions') }}">Подписки</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('logout') }}">Выход</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('login') }}">Вход</a></li>
+                    <li><a href="{{ url_for('register') }}">Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Платформа компьютерных клубов. Все права защищены.</p>
+        </div>
+    </footer>
+
+    {% if current_user.is_authenticated and current_user.__class__.__name__ in ['User', 'Owner'] %}
+    <div
+        id="supportWidget"
+        class="support-widget"
+        data-thread-url="{{ url_for('api_support_thread') }}"
+        data-messages-url="{{ url_for('api_support_messages') }}"
+        data-unread-url="{{ url_for('api_support_unread_count') }}"
+    >
+        <button type="button" class="support-widget-toggle" id="supportWidgetToggle" aria-expanded="false" aria-controls="supportWidgetPanel" title="Техподдержка">
+            <span class="support-widget-toggle-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+            </span>
+            <span id="supportWidgetBadge" class="support-widget-badge" hidden>0</span>
+        </button>
+        <div class="support-widget-panel" id="supportWidgetPanel" role="dialog" aria-label="Чат с поддержкой" aria-hidden="true">
+            <div class="support-widget-head">
+                <div>
+                    <strong>Техподдержка</strong>
+                    <p class="support-widget-sub">Администрация платформы ответит вам здесь</p>
+                </div>
+                <button type="button" class="support-widget-close" id="supportWidgetClose" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="support-widget-messages" id="supportWidgetMessages"></div>
+            <form id="supportWidgetForm" class="support-widget-form">
+                <textarea id="supportWidgetInput" class="form-control" rows="2" placeholder="Опишите проблему…" maxlength="4000" required></textarea>
+                <button type="submit" class="btn btn-primary btn-block">Отправить</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% if current_user.is_authenticated and current_user.__class__.__name__ in ['User', 'Owner'] %}
+    <script src="{{ url_for('static', filename='js/support-widget.js') }}"></script>
+    {% endif %}
+    {% if current_user.is_authenticated and current_user.__class__.__name__ == 'Admin' %}
+    <script>
+    (function () {
+        var el = document.getElementById('adminSupportNavBadge');
+        if (!el) return;
+        function tick() {
+            fetch('{{ url_for("api_admin_support_unread_total") }}', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    var n = d.count || 0;
+                    if (n > 0) {
+                        el.textContent = n > 99 ? '99+' : String(n);
+                        el.style.display = 'inline-flex';
+                    } else {
+                        el.style.display = 'none';
+                    }
+                })
+                .catch(function () {});
+        }
+        tick();
+        setInterval(tick, 20000);
+    })();
+    </script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить администратора - {{ club.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Добавить администратора</h1>
+    
+    <div class="dashboard-section">
+        <a href="{{ url_for('manage_masters') }}" class="btn btn-secondary" style="margin-bottom: 1rem;">← Назад к администраторам</a>
+        
+        <form method="POST" action="{{ url_for('add_master') }}" class="club-owner-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">Имя *:</label>
+                    <input type="text" id="first_name" name="first_name" class="form-control" required placeholder="Иван">
+                </div>
+                
+                <div class="form-group">
+                    <label for="last_name">Фамилия *:</label>
+                    <input type="text" id="last_name" name="last_name" class="form-control" required placeholder="Иванов">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="specialization">Роль/направление:</label>
+                <input type="text" id="specialization" name="specialization" class="form-control" placeholder="Например: Администратор зала, Техподдержка">
+            </div>
+            
+            <div class="form-group">
+                <label for="experience_years">Опыт работы (лет):</label>
+                <input type="number" id="experience_years" name="experience_years" class="form-control" min="0" max="50" placeholder="5">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">Добавить администратора</button>
+            <a href="{{ url_for('manage_masters') }}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

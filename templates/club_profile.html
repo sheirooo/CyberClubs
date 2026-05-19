@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Мой профиль - {% if owner.company_name %}{{ owner.company_name }}{% else %}{{ owner.get_full_name() }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-header club-profile-header">
+        <div class="profile-avatar club-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </div>
+        <div class="profile-header-info">
+            <h1>{% if owner.company_name %}{{ owner.company_name }}{% else %}{{ owner.get_full_name() }}{% endif %}</h1>
+            {% if owner.company_name %}
+            <p class="owner-name">{{ owner.get_full_name() }}</p>
+            {% endif %}
+            <div class="club-rating-inline">
+                <div class="stars-rating">
+                    {% for i in range(5) %}
+                    <svg class="star {% if i < rating|int %}star-filled{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    {% endfor %}
+                </div>
+                <span class="rating-value">{{ rating }}</span>
+                <span class="reviews-count">({{ stats.total_reviews }} отзывов)</span>
+            </div>
+            <p class="profile-email">✉️ {{ owner.email }}</p>
+            {% if owner.phone %}
+            <p class="profile-phone">📞 {{ owner.phone }}</p>
+            {% endif %}
+            <div class="profile-actions">
+                <a href="{{ url_for('owner_dashboard') }}" class="btn btn-secondary btn-small">Мои клубы</a>
+                <a href="{{ url_for('club_dashboard') }}" class="btn btn-secondary btn-small">Панель управления</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-stats-grid">
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.total_clubs }}</div>
+                <div class="stat-label">Клубов</div>
+            </div>
+        </div>
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.total_bookings }}</div>
+                <div class="stat-label">Всего бронирований</div>
+            </div>
+        </div>
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.completed_bookings }}</div>
+                <div class="stat-label">Завершено</div>
+            </div>
+        </div>
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.total_reviews }}</div>
+                <div class="stat-label">Отзывов получено</div>
+            </div>
+        </div>
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.active_tariffs }}</div>
+                <div class="stat-label">Активных тарифов</div>
+            </div>
+        </div>
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.total_masters }}</div>
+                <div class="stat-label">Администраторов</div>
+            </div>
+        </div>
+        <div class="stat-card profile-stat">
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.average_rating }}</div>
+                <div class="stat-label">Средний рейтинг</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-section">
+        <div class="section-header">
+            <h2>Личная информация</h2>
+        </div>
+        <div class="club-info-grid">
+            <div class="info-card">
+                <h3>Имя и фамилия</h3>
+                <p class="info-value">👤 {{ owner.get_full_name() }}</p>
+            </div>
+            <div class="info-card">
+                <h3>Email</h3>
+                <p class="info-value">✉️ {{ owner.email }}</p>
+            </div>
+            {% if owner.phone %}
+            <div class="info-card">
+                <h3>Телефон</h3>
+                <p class="info-value">📞 {{ owner.phone }}</p>
+            </div>
+            {% endif %}
+            {% if owner.company_name %}
+            <div class="info-card">
+                <h3>Название компании</h3>
+                <p class="info-value">🏢 {{ owner.company_name }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-section">
+        <div class="section-header">
+            <h2>Мои клубы ({{ stats.total_clubs }})</h2>
+            <a href="{{ url_for('owner_dashboard') }}" class="btn btn-secondary btn-small">Управление</a>
+        </div>
+        <div class="clubs-addresses-list">
+            {% for c in clubs %}
+            <div class="club-address-card">
+                <div class="address-card-header">
+                    <h3><a href="{{ url_for('club_detail', club_id=c.id) }}">{{ c.name }}</a></h3>
+                    <a href="{{ url_for('select_club', club_id=c.id) }}" class="btn btn-secondary btn-small">Управлять</a>
+                </div>
+                <div class="address-card-body">
+                    <p class="address-value">📍 {{ c.address }}</p>
+                    <p class="address-hours">🕐 Круглосуточно</p>
+                    <p class="address-phone">📞 {{ c.phone }}</p>
+                    <div class="address-stats">
+                        <span class="address-stat">⭐ {{ c.get_average_rating() }}</span>
+                        <span class="address-stat">💬 {{ c.reviews|length }} отзывов</span>
+                        <span class="address-stat">📅 {{ c.bookings|length }} бронирований</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    {% if reviews %}
+    <div class="profile-section">
+        <div class="section-header">
+            <h2>Последние отзывы</h2>
+            <a href="{{ url_for('club_dashboard') }}" class="btn btn-secondary btn-small">Все отзывы</a>
+        </div>
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="profile-review-card">
+                <div class="review-card-header">
+                    <div class="review-club">
+                        <h3>{{ review.user.first_name }} {{ review.user.last_name }}</h3>
+                        <p class="review-club-name">🏢 {{ review.club.name }}</p>
+                        <span class="review-date">{{ review.created_at.strftime('%d.%m.%Y') }}</span>
+                    </div>
+                    <div class="review-rating-display">
+                        <div class="stars-rating">
+                            {% for i in range(5) %}
+                            <svg class="star {% if i < review.overall_rating|int %}star-filled{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                            {% endfor %}
+                        </div>
+                        <span class="rating-value">{{ review.overall_rating }}</span>
+                    </div>
+                </div>
+                <div class="review-details">
+                    <div class="review-detail-item">
+                        <span>Качество:</span>
+                        <span>{{ review.quality_rating }}/5</span>
+                    </div>
+                    <div class="review-detail-item">
+                        <span>Скорость:</span>
+                        <span>{{ review.speed_rating }}/5</span>
+                    </div>
+                    <div class="review-detail-item">
+                        <span>Цена:</span>
+                        <span>{{ review.price_rating }}/5</span>
+                    </div>
+                    <div class="review-detail-item">
+                        <span>Обслуживание:</span>
+                        <span>{{ review.staff_rating }}/5</span>
+                    </div>
+                </div>
+                {% if review.comment %}
+                <p class="review-comment">{{ review.comment }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

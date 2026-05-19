@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать администратора - {{ club.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Редактировать администратора</h1>
+    
+    <div class="dashboard-section">
+        <a href="{{ url_for('manage_masters') }}" class="btn btn-secondary" style="margin-bottom: 1rem;">← Назад к администраторам</a>
+        
+        <form method="POST" action="{{ url_for('edit_master', master_id=master.id) }}" class="club-owner-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">Имя *:</label>
+                    <input type="text" id="first_name" name="first_name" class="form-control" required value="{{ master.first_name }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="last_name">Фамилия *:</label>
+                    <input type="text" id="last_name" name="last_name" class="form-control" required value="{{ master.last_name }}">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="specialization">Специализация:</label>
+                <input type="text" id="specialization" name="specialization" class="form-control" value="{{ master.specialization or '' }}" placeholder="Например: Администратор зала, Киберспорт">
+            </div>
+            
+            <div class="form-group">
+                <label for="experience_years">Опыт работы (лет):</label>
+                <input type="number" id="experience_years" name="experience_years" class="form-control" min="0" max="50" value="{{ master.experience_years or '' }}" placeholder="5">
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="is_active" {% if master.is_active %}checked{% endif %}>
+                    Администратор активен (доступен для бронирования)
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">Сохранить изменения</button>
+            <a href="{{ url_for('manage_masters') }}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

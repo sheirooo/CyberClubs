@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить тариф - {{ club.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Добавить новый тариф</h1>
+    
+    <div class="dashboard-section">
+        <a href="{{ url_for('manage_tariffs') }}" class="btn btn-secondary" style="margin-bottom: 1rem;">← Назад к тарифам</a>
+        
+        <form method="POST" action="{{ url_for('add_tariff') }}" class="club-owner-form">
+            <div class="form-group">
+                <label for="name">Название тарифа *:</label>
+                <input type="text" id="name" name="name" class="form-control" required placeholder="Например: Ночной пакет">
+            </div>
+            
+            <div class="form-group">
+                <label for="category_id">Категория:</label>
+                <select name="category_id" id="category_id" class="form-control">
+                    <option value="">— Не выбрано —</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                <small class="form-help">В списке только категории, подходящие для компьютерных клубов.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Описание:</label>
+                <textarea name="description" id="description" class="form-control" rows="4" placeholder="Подробное описание тарифа..."></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="price">Цена (₽) *:</label>
+                    <input type="number" id="price" name="price" class="form-control" required min="0" step="0.01" placeholder="0.00">
+                </div>
+                
+                <div class="form-group">
+                    <label for="duration_minutes">Длительность (минуты) *:</label>
+                    <input type="number" id="duration_minutes" name="duration_minutes" class="form-control" required min="15" step="15" value="60">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">Добавить тариф</button>
+            <a href="{{ url_for('manage_tariffs') }}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

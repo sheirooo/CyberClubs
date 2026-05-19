@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Тарифы и подписка{% endblock %}
+
+{% block content %}
+{% set owner_balance = (current_user.balance or 0)|float %}
+<div class="container">
+    <div class="section-header" style="margin-bottom: 1.5rem;">
+        <h1>Тарифы для владельцев</h1>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">
+            Выберите план, чтобы определить, сколько компьютерных клубов вы можете вести на платформе.
+        </p>
+        <p style="margin-top: 0.75rem;">
+            <strong>Баланс:</strong> {{ "%.2f"|format(owner_balance) }} руб.
+            <a href="{{ url_for('topup_balance') }}" class="btn btn-secondary btn-small" style="margin-left: 0.5rem;">Пополнить</a>
+        </p>
+        <a href="{{ url_for('owner_dashboard') }}" class="btn btn-secondary btn-small" style="margin-top: 0.75rem;">← Профиль</a>
+    </div>
+
+    {% if active_subscription %}
+    <div class="balance-info" style="background: rgba(184, 232, 108, 0.1); padding: 1.25rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--primary-color); color: var(--text-color);">
+        <h3 style="margin-top: 0; color: var(--primary-color);">Активная подписка</h3>
+        <p style="margin: 0.35rem 0;"><strong>{{ active_subscription.plan.name }}</strong></p>
+        <p style="margin: 0.35rem 0; font-size: 0.95rem;">
+            Действует до: <strong>{{ active_subscription.end_date.strftime('%d.%m.%Y %H:%M') }} UTC</strong>
+        </p>
+        <p style="margin: 0; font-size: 0.95rem;">
+            Лимит по плану: <strong>{{ active_subscription.plan.max_clubs }} {{ active_subscription.plan.max_clubs|ru_clubs_word }}</strong>
+        </p>
+    </div>
+    {% else %}
+    <div class="balance-info" style="background: rgba(251, 191, 36, 0.1); padding: 1.25rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--warning-color);">
+        <p style="margin: 0; color: #fde68a;">
+            Сейчас у вас нет активной подписки. Оформите тариф ниже, чтобы создавать клубы в рамках лимита плана.
+        </p>
+    </div>
+    {% endif %}
+
+    {% if plans %}
+    <div class="subscription-plans-grid">
+        {% for plan in plans %}
+        {% set plan_price = plan.price|float %}
+        <div class="subscription-plan-card">
+            <div class="subscription-plan-header">
+                <h3>{{ plan.name }}</h3>
+                {% if active_subscription and active_subscription.plan_id == plan.id %}
+                <span class="status-badge status-active">Текущий</span>
+                {% endif %}
+            </div>
+            <div class="subscription-plan-body">
+                <p class="subscription-plan-price-line" style="font-size: 1.25rem; font-weight: 600;">
+                    {{ "%.2f"|format(plan.price) }} руб.
+                </p>
+                <p class="subscription-plan-meta">Срок: {{ plan.duration_days }} дн.</p>
+                <p class="subscription-plan-meta">Лимит по плану: {{ plan.max_clubs }} {{ plan.max_clubs|ru_clubs_word }}</p>
+                {% if plan.description %}
+                <p class="subscription-plan-description" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 0.9rem;">{{ plan.description }}</p>
+                {% endif %}
+            </div>
+            <div class="subscription-plan-footer">
+                {% if owner_balance < plan_price %}
+                <button type="button" class="btn btn-secondary btn-block" disabled title="Недостаточно средств на балансе">
+                    Недостаточно средств (нужно {{ "%.2f"|format(plan_price) }} руб.)
+                </button>
+                {% else %}
+                <form method="post" action="{{ url_for('activate_owner_subscription', plan_id=plan.id) }}" style="width: 100%;">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        {% if active_subscription and active_subscription.plan_id == plan.id %}
+                        Продлить / переключить
+                        {% else %}
+                        Активировать
+                        {% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="owner-section empty-state">
+        <p>Тарифы пока не настроены. Обратитесь к администратору.</p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem; padding: 1rem; background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px;">
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            Оплата в демо-режиме списывается с баланса записью в истории платежей без реального шлюза.
+        </p>
+    </div>
+</div>
+{% endblock %}
